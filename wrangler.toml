@@ -1,0 +1,6 @@
+name = "honaiblock-worker-dev"
+main = "src/worker.py"
+compatibility_date = "2025-08-07"
+type = "python"
+
+compatibility_flags = ["python_workers"]
