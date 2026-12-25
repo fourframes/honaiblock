@@ -18,9 +18,29 @@ Create a new Worker in your Cloudflare dashboard, and add the script.
 Configure the following in your Worker’s environment or `wrangler.toml` secrets:
 
 - **`LIST_ID`** – The ID of the list in which the IPs should be added.
-- **`API_KEY`** – Cloudflare API Token (with permissions to manage firewall rules: Magic Firewall:Edit, Account Firewall Access Rules:Edit).  
-- **`ACCOUNT_ID`** – The Cloudflare Account ID.  
+- **`API_KEY`** – Cloudflare API Token. It only needs the permission **Account Filter Lists: Edit** for this one account.
+- **`WEBHOOK_SECRET`** – Long random string that callers must know, for example from `openssl rand -hex 32`. Without it, the Worker refuses every request.
+- **`ACCOUNT_ID`** – The Cloudflare Account ID.
+- **`NEVER_BLOCK`** (optional) – Comma-separated IPs or ranges that must never be blocked, such as your own: `203.0.113.7, 2001:db8:1::/48`.
 
-### 3. Create a Firewall Rule
+Store `API_KEY` and `WEBHOOK_SECRET` as secrets, not as plain variables.
 
-Create a Firewall Rule which blocks all IPs on the defined list. 
+### 3. Set the Webhook URL
+
+Use this as the webhook URL of your Canary Token:
+
+```
+https://<your-worker>.workers.dev/<WEBHOOK_SECRET>
+```
+
+Treat the whole URL like a password. The Worker answers every other request with `404`.
+
+### 4. Create a Firewall Rule
+
+Create a Firewall Rule which blocks the IPs on the defined list, and limit it to the hostname of your honeypot:
+
+```
+http.host eq "honeypot.example.com" and ip.src in $your_list
+```
+
+Without the hostname, anyone who gets a visitor to load your Canary Token link can lock that visitor out of all your sites.
