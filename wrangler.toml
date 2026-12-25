@@ -5,5 +5,8 @@ type = "python"
 
 compatibility_flags = ["python_workers"]
 
+# Keep variables that were set in the Cloudflare dashboard when deploying
+keep_vars = true
+
 [observability]
 enabled = true
